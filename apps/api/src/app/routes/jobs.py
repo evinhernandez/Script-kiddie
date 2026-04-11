@@ -94,6 +94,19 @@ def list_jobs(limit: int = Query(default=50, ge=1, le=500)):
         } for j in rows]
 
 
+@router.get("/suppressions", dependencies=[Depends(require_api_key)])
+def list_suppressions():
+    with SessionLocal() as db:
+        rows = db.query(FindingSuppression).all()
+        return [{
+            "fingerprint": s.fingerprint,
+            "rule_id": s.rule_id,
+            "reason": s.reason,
+            "suppressed_by": s.suppressed_by,
+            "created_at": str(s.created_at),
+        } for s in rows]
+
+
 @router.get("/{job_id}", dependencies=[Depends(require_api_key)])
 def get_job(job_id: str):
     with SessionLocal() as db:
@@ -228,8 +241,9 @@ def suppress_finding(fingerprint: str, req: SuppressRequest):
         existing = db.query(FindingSuppression).filter(FindingSuppression.fingerprint == fingerprint).first()
         if existing:
             raise HTTPException(409, "already suppressed")
-        # Find the rule_id from any finding with this fingerprint (if available)
-        rule_id = ""
+        # Find the rule_id from any finding with this fingerprint
+        match = db.query(Finding).filter(Finding.fingerprint == fingerprint).first()
+        rule_id = match.rule_id if match else ""
         db.add(FindingSuppression(
             fingerprint=fingerprint,
             rule_id=rule_id,
@@ -249,16 +263,3 @@ def unsuppress_finding(fingerprint: str):
         db.delete(row)
         db.commit()
     return {"fingerprint": fingerprint, "status": "unsuppressed"}
-
-
-@router.get("/suppressions", dependencies=[Depends(require_api_key)])
-def list_suppressions():
-    with SessionLocal() as db:
-        rows = db.query(FindingSuppression).all()
-        return [{
-            "fingerprint": s.fingerprint,
-            "rule_id": s.rule_id,
-            "reason": s.reason,
-            "suppressed_by": s.suppressed_by,
-            "created_at": str(s.created_at),
-        } for s in rows]

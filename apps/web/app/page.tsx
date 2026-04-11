@@ -4,6 +4,7 @@ import { apiPost } from "../lib/api";
 
 export default function Page() {
   const [target, setTarget] = useState("/workspace");
+  const [aiReview, setAiReview] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -13,7 +14,7 @@ export default function Page() {
       const res = await apiPost("/jobs", {
         target_path: target,
         ruleset: "rulesets/owasp-llm-top10.yml",
-        ai_review: true,
+        ai_review: aiReview,
         policy_path: "policies/default.yml"
       });
       setJobId(res.job_id);
@@ -38,6 +39,16 @@ export default function Page() {
             onChange={(e) => setTarget(e.target.value)}
           />
         </div>
+
+        <label className="mt-4 flex items-center gap-3 text-sm text-zinc-300">
+          <input
+            type="checkbox"
+            checked={aiReview}
+            onChange={(e) => setAiReview(e.target.checked)}
+            className="h-4 w-4 rounded border-zinc-700 bg-zinc-950 text-indigo-600"
+          />
+          Enable AI review with Ollama
+        </label>
 
         <div className="mt-4 flex gap-3 items-center">
           <button

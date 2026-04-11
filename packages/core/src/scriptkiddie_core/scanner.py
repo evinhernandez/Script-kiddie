@@ -73,4 +73,11 @@ def scan_multi(root: Path, ruleset_paths: List[Path], max_file_kb: int = 512) ->
     all_findings: List[Finding] = []
     for rp in ruleset_paths:
         all_findings.extend(scan(root=root, ruleset_path=rp, max_file_kb=max_file_kb))
-    return all_findings
+    # Deduplicate by fingerprint — overlapping rulesets can produce identical findings
+    seen: set[str] = set()
+    deduped: List[Finding] = []
+    for f in all_findings:
+        if f.fingerprint not in seen:
+            seen.add(f.fingerprint)
+            deduped.append(f)
+    return deduped
