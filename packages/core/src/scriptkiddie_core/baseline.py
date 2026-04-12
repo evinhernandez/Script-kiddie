@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-from typing import List
-
 from .models import Finding
 
 
 def diff_findings(
-    current: List[Finding],
-    baseline: List[Finding],
+    current: list[Finding],
+    baseline: list[Finding],
 ) -> dict:
     """Diff findings by fingerprint. Returns new, fixed, and unchanged findings."""
     current_fps = {f.fingerprint: f for f in current if f.fingerprint}

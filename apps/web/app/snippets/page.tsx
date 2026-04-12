@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { apiGet, API_BASE } from "../../lib/api";
+import { apiGet } from "../../lib/api";
 
 export default function SnippetsPage() {
   const [items, setItems] = useState<any[]>([]);

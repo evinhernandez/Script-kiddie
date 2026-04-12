@@ -1,9 +1,11 @@
 from __future__ import annotations
+
 import time
+
+from app.config import DATABASE_URL
 from sqlalchemy import create_engine
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
-from app.config import DATABASE_URL
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)

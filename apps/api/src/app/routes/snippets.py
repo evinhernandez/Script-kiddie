@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 SNIPPETS_ROOT = Path("/workspace/snippets")
 
@@ -23,6 +25,7 @@ def list_snippets():
         try:
             data = json.loads(meta.read_text(encoding="utf-8"))
         except Exception:
+            logger.debug("Skipping unreadable snippet metadata: %s", meta, exc_info=True)
             continue
         rel = meta.parent.relative_to(SNIPPETS_ROOT).as_posix()
         data["path"] = rel

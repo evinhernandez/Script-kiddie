@@ -3,7 +3,6 @@ from __future__ import annotations
 from unittest.mock import MagicMock, patch
 
 import pytest
-
 from model_gateway.providers.ollama import ModelResponse, OllamaProvider
 
 
@@ -44,7 +43,7 @@ class TestOllamaProvider:
         mock_post.return_value = mock_resp
 
         provider = OllamaProvider(base_url="http://test:11434")
-        result = provider.generate("llama3.1", prompt="Hi")
+        provider.generate("llama3.1", prompt="Hi")
 
         payload = mock_post.call_args.kwargs.get("json") or mock_post.call_args[1].get("json")
         assert "system" not in payload

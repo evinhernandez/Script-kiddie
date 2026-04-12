@@ -1,13 +1,15 @@
 from __future__ import annotations
-from typing import Any, Dict, List
+
 from .models import Finding
+
 
 def _sarif_level(sev: str) -> str:
     return {"low": "note", "medium": "warning", "high": "error", "critical": "error"}.get(sev, "warning")
 
-def to_sarif(findings: List[Finding]) -> Dict[str, Any]:
-    rules: Dict[str, Any] = {}
-    results: List[Dict[str, Any]] = []
+
+def to_sarif(findings: list[Finding]) -> dict[str, object]:
+    rules: dict[str, dict[str, object]] = {}
+    results: list[dict[str, object]] = []
 
     for f in findings:
         if f.rule_id not in rules:
@@ -26,7 +28,7 @@ def to_sarif(findings: List[Finding]) -> Dict[str, Any]:
                 "properties": {"severity": f.severity, "category": f.category, "tags": tags},
             }
 
-        result: Dict[str, Any] = {
+        result: dict[str, object] = {
             "ruleId": f.rule_id,
             "level": _sarif_level(f.severity),
             "message": {"text": f.message or f.title},

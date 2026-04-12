@@ -1,7 +1,9 @@
 from __future__ import annotations
-from sqlalchemy import String, Text, Integer, Float, DateTime, func, ForeignKey, JSON
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.session import Base
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 
 class Job(Base):
     __tablename__ = "jobs"
@@ -25,6 +27,7 @@ class Finding(Base):
     __tablename__ = "findings"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     job_id: Mapped[str] = mapped_column(String(64), ForeignKey("jobs.id"), index=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), index=True)
     rule_id: Mapped[str] = mapped_column(String(64), index=True)
     title: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(64))

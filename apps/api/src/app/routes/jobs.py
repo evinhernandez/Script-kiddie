@@ -5,14 +5,12 @@ import re
 import uuid
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-
 from app.auth import require_api_key
 from app.db.models import Finding, FindingSuppression, Job, ModelCall
 from app.db.session import SessionLocal
-from app.services.audit import log as audit_log
 from app.worker import run_scan_job
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
 from scriptkiddie_core.exports import to_csv, to_json, to_markdown
 from scriptkiddie_core.models import Finding as FindingModel
 from scriptkiddie_core.sarif import to_sarif
@@ -135,6 +133,7 @@ def get_results(job_id: str):
             },
             "findings": [
                 {
+                    "fingerprint": f.fingerprint,
                     "rule_id": f.rule_id, "severity": f.severity, "category": f.category,
                     "title": f.title, "file": f.file, "line": f.line,
                     "message": f.message, "remediation": f.remediation, "match": f.match,
@@ -166,6 +165,7 @@ def export_sarif(job_id: str):
         FindingModel(
             rule_id=f.rule_id, title=f.title, category=f.category, severity=f.severity,
             file=f.file, line=f.line, match=f.match, message=f.message, remediation=f.remediation,
+            fingerprint=f.fingerprint,
         ) for f in findings
     ]
     return to_sarif(fm)
@@ -183,6 +183,7 @@ def export_findings(job_id: str, format: str = Query("json", pattern="^(csv|json
         FindingModel(
             rule_id=f.rule_id, title=f.title, category=f.category, severity=f.severity,
             file=f.file, line=f.line, match=f.match, message=f.message, remediation=f.remediation,
+            fingerprint=f.fingerprint,
         ) for f in findings
     ]
 
@@ -218,6 +219,7 @@ def diff_findings_endpoint(job_id: str, baseline_job_id: str = Query(...)):
         return FindingModel(
             rule_id=f.rule_id, title=f.title, category=f.category, severity=f.severity,
             file=f.file, line=f.line, match=f.match, message=f.message, remediation=f.remediation,
+            fingerprint=f.fingerprint,
         )
 
     current = [_to_finding_model(f) for f in current_rows]
@@ -241,12 +243,12 @@ def suppress_finding(fingerprint: str, req: SuppressRequest):
         existing = db.query(FindingSuppression).filter(FindingSuppression.fingerprint == fingerprint).first()
         if existing:
             raise HTTPException(409, "already suppressed")
-        # Find the rule_id from any finding with this fingerprint
-        match = db.query(Finding).filter(Finding.fingerprint == fingerprint).first()
-        rule_id = match.rule_id if match else ""
+        finding = db.query(Finding).filter(Finding.fingerprint == fingerprint).first()
+        if not finding:
+            raise HTTPException(404, "finding not found")
         db.add(FindingSuppression(
             fingerprint=fingerprint,
-            rule_id=rule_id,
+            rule_id=finding.rule_id,
             reason=req.reason,
             suppressed_by=req.suppressed_by,
         ))

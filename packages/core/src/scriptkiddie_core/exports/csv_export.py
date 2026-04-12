@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import csv
 import io
-from typing import List
 
 from scriptkiddie_core.models import Finding
 
@@ -12,7 +11,7 @@ COLUMNS = [
 ]
 
 
-def to_csv(findings: List[Finding]) -> str:
+def to_csv(findings: list[Finding]) -> str:
     buf = io.StringIO()
     writer = csv.DictWriter(buf, fieldnames=COLUMNS)
     writer.writeheader()

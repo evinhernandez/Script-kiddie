@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import pytest
 from pydantic import ValidationError
-
 from scriptkiddie_core.models import Finding, Rule
 
 

@@ -5,17 +5,17 @@ from scriptkiddie_core.sarif import to_sarif
 
 
 def _make_finding(**overrides) -> Finding:
-    defaults = dict(
-        rule_id="TEST-001",
-        title="Test finding",
-        category="test",
-        severity="high",
-        file="app.py",
-        line=10,
-        match="eval(x)",
-        message="Bad code",
-        remediation="Fix it",
-    )
+    defaults = {
+        "rule_id": "TEST-001",
+        "title": "Test finding",
+        "category": "test",
+        "severity": "high",
+        "file": "app.py",
+        "line": 10,
+        "match": "eval(x)",
+        "message": "Bad code",
+        "remediation": "Fix it",
+    }
     defaults.update(overrides)
     return Finding(**defaults)
 

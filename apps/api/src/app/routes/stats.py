@@ -1,12 +1,10 @@
 from __future__ import annotations
 
-from sqlalchemy import func as sa_func
-
-from fastapi import APIRouter, Depends
-
 from app.auth import require_api_key
 from app.db.models import Finding, Job, ModelCall
 from app.db.session import SessionLocal
+from fastapi import APIRouter, Depends
+from sqlalchemy import func as sa_func
 
 router = APIRouter()
 

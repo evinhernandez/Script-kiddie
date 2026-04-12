@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import logging
 from pathlib import Path
-from typing import List
 
 from .models import Finding, Rule
 from .rules import compile_patterns, iter_files, load_ruleset
@@ -16,9 +15,9 @@ def _fingerprint(rule_id: str, file: str, match: str) -> str:
     return hashlib.sha256(data.encode("utf-8")).hexdigest()
 
 
-def scan(root: Path, ruleset_path: Path, max_file_kb: int = 512) -> List[Finding]:
-    rules: List[Rule] = load_ruleset(ruleset_path)
-    findings: List[Finding] = []
+def scan(root: Path, ruleset_path: Path, max_file_kb: int = 512) -> list[Finding]:
+    rules: list[Rule] = load_ruleset(ruleset_path)
+    findings: list[Finding] = []
 
     for rule in rules:
         pats = compile_patterns(rule)
@@ -69,8 +68,8 @@ def scan(root: Path, ruleset_path: Path, max_file_kb: int = 512) -> List[Finding
     return findings
 
 
-def scan_multi(root: Path, ruleset_paths: List[Path], max_file_kb: int = 512) -> List[Finding]:
-    all_findings: List[Finding] = []
+def scan_multi(root: Path, ruleset_paths: list[Path], max_file_kb: int = 512) -> list[Finding]:
+    all_findings: list[Finding] = []
     for rp in ruleset_paths:
         all_findings.extend(scan(root=root, ruleset_path=rp, max_file_kb=max_file_kb))
     # Deduplicate by fingerprint — overlapping rulesets can produce identical findings

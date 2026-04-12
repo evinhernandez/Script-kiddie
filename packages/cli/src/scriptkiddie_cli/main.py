@@ -4,10 +4,9 @@ import argparse
 import glob
 import json
 from pathlib import Path
-from typing import Optional
 
-from scriptkiddie_core.scanner import scan, scan_multi
 from scriptkiddie_core.sarif import to_sarif
+from scriptkiddie_core.scanner import scan, scan_multi
 
 
 def cmd_scan(args: argparse.Namespace) -> int:
@@ -54,7 +53,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
     current_data = json.loads(Path(args.current).read_text(encoding="utf-8"))
     baseline_data = json.loads(Path(args.baseline).read_text(encoding="utf-8"))
 
-    def _extract_findings(data) -> list[Finding]:
+    def _extract_findings(data: object) -> list[Finding]:
         """Extract findings from SARIF or JSON array."""
         if isinstance(data, list):
             return [Finding(**f) for f in data]
@@ -121,8 +120,8 @@ def cmd_validate_ruleset(args: argparse.Namespace) -> int:
 
 
 def cmd_validate_policy(args: argparse.Namespace) -> int:
-    from scriptkiddie_core.policy_schema import load_policy_config
     import yaml
+    from scriptkiddie_core.policy_schema import load_policy_config
     path = Path(args.path).resolve()
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -171,7 +170,7 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     return args.func(args)

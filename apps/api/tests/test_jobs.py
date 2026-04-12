@@ -109,3 +109,57 @@ class TestGetResults:
     def test_results_nonexistent(self, client):
         resp = client.get("/jobs/nonexistent/results", headers=AUTH)
         assert resp.status_code == 404
+
+
+class TestSuppressions:
+    def test_suppress_unknown_fingerprint_returns_404(self, client):
+        resp = client.post(
+            "/jobs/findings/unknown-fingerprint/suppress",
+            json={"reason": "test"},
+            headers=AUTH,
+        )
+        assert resp.status_code == 404
+
+    def test_suppress_existing_finding_persists_rule_id(self, client):
+        from app.db.models import Finding, Job
+        from app.routes.jobs import SessionLocal
+
+        with SessionLocal() as db:
+            db.add(
+                Job(
+                    id="job-1",
+                    status="done",
+                    target_path="/workspace",
+                    ruleset="rulesets/owasp-llm-top10.yml",
+                    ai_review=False,
+                    policy_path="policies/default.yml",
+                )
+            )
+            db.add(
+                Finding(
+                    job_id="job-1",
+                    fingerprint="fp-1",
+                    rule_id="SK-001",
+                    title="test finding",
+                    category="test",
+                    severity="low",
+                    file="app.py",
+                    line=1,
+                    match="match",
+                    message="message",
+                    remediation="fix",
+                )
+            )
+            db.commit()
+
+        resp = client.post(
+            "/jobs/findings/fp-1/suppress",
+            json={"reason": "accepted", "suppressed_by": "tester"},
+            headers=AUTH,
+        )
+        assert resp.status_code == 200
+
+        suppressions = client.get("/jobs/findings/suppressions", headers=AUTH)
+        assert suppressions.status_code == 200
+        assert suppressions.json()[0]["fingerprint"] == "fp-1"
+        assert suppressions.json()[0]["rule_id"] == "SK-001"

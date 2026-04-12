@@ -8,11 +8,10 @@ os.environ["API_KEY"] = "test-key"
 os.environ["REDIS_URL"] = "redis://localhost:6379/0"
 
 import pytest
+from app.db.session import Base
 from fastapi.testclient import TestClient
 from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import sessionmaker
-
-from app.db.session import Base
 
 
 @pytest.fixture()
