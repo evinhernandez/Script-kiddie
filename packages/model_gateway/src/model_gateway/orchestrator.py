@@ -36,9 +36,15 @@ def _call_with_retry(
             return provider.generate(model, prompt=prompt, system=system)
         except Exception as e:
             last_error = e
-            logger.warning("Judge call failed (attempt %d/%d, model=%s): %s", attempt + 1, config.max_retries, model, e)
+            logger.warning(
+                "Judge call failed (attempt %d/%d, model=%s): %s",
+                attempt + 1,
+                config.max_retries,
+                model,
+                e,
+            )
             if attempt < config.max_retries - 1:
-                time.sleep(config.retry_delay * (2 ** attempt))
+                time.sleep(config.retry_delay * (2**attempt))
 
     # Try fallback model if configured
     if config.fallback_model and config.fallback_model != model:
@@ -101,18 +107,24 @@ Proposed findings:
             if resp.usage:
                 verdict_entry["prompt_tokens"] = resp.usage.prompt_tokens
                 verdict_entry["completion_tokens"] = resp.usage.completion_tokens
-                cost = estimate_cost(j.model, resp.usage.prompt_tokens, resp.usage.completion_tokens)
+                cost = estimate_cost(
+                    j.model, resp.usage.prompt_tokens, resp.usage.completion_tokens
+                )
                 verdict_entry["estimated_cost_usd"] = cost
                 total_cost += cost
 
             js = extract_first_json_object(raw)
             if js:
                 try:
-                    verdict_entry["parsed"] = JudgeVerdict.model_validate(json.loads(js)).model_dump()
+                    verdict_entry["parsed"] = JudgeVerdict.model_validate(
+                        json.loads(js)
+                    ).model_dump()
                 except Exception:
                     logger.debug("Could not parse judge JSON response", exc_info=True)
         except Exception as e:
-            logger.error("Judge %s:%s failed completely: %s", getattr(j.provider, 'name', '?'), j.model, e)
+            logger.error(
+                "Judge %s:%s failed completely: %s", getattr(j.provider, "name", "?"), j.model, e
+            )
             verdict_entry["raw"] = f"ERROR: {e}"
 
         verdicts.append(verdict_entry)
@@ -186,7 +198,9 @@ def aggregate(
         }
 
     effective_allow = allow_eff + diversity_bonus
-    if effective_allow >= allow_threshold and (consensus_all_allow or not require_consensus_to_allow):
+    if effective_allow >= allow_threshold and (
+        consensus_all_allow or not require_consensus_to_allow
+    ):
         reason = f"max weighted allow confidence {effective_allow:.2f} >= {allow_threshold}"
         if require_consensus_to_allow:
             reason += " with consensus"

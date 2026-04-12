@@ -17,11 +17,14 @@ class Job(Base):
     decision: Mapped[str] = mapped_column(String(32), default="manual_review")
     decision_reason: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at: Mapped[str] = mapped_column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+    updated_at: Mapped[str] = mapped_column(
+        DateTime(timezone=True), onupdate=func.now(), server_default=func.now()
+    )
 
     findings = relationship("Finding", back_populates="job", cascade="all, delete-orphan")
     model_calls = relationship("ModelCall", back_populates="job", cascade="all, delete-orphan")
     audit_events = relationship("AuditEvent", back_populates="job", cascade="all, delete-orphan")
+
 
 class Finding(Base):
     __tablename__ = "findings"
@@ -40,6 +43,7 @@ class Finding(Base):
 
     job = relationship("Job", back_populates="findings")
 
+
 class ModelCall(Base):
     __tablename__ = "model_calls"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -56,6 +60,7 @@ class ModelCall(Base):
     created_at: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     job = relationship("Job", back_populates="model_calls")
+
 
 class AuditEvent(Base):
     __tablename__ = "audit_events"

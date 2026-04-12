@@ -26,7 +26,9 @@ class TestAggregate:
             self._verdict("allow", 0.9),
             self._verdict("allow", 0.8),
         ]
-        result = aggregate(verdicts, block_threshold=0.75, allow_threshold=0.75, require_consensus_to_allow=True)
+        result = aggregate(
+            verdicts, block_threshold=0.75, allow_threshold=0.75, require_consensus_to_allow=True
+        )
         assert result["decision"] == "allow"
 
     def test_allow_blocked_without_consensus(self):
@@ -34,7 +36,9 @@ class TestAggregate:
             self._verdict("allow", 0.9),
             self._verdict("block", 0.3),
         ]
-        result = aggregate(verdicts, block_threshold=0.75, allow_threshold=0.75, require_consensus_to_allow=True)
+        result = aggregate(
+            verdicts, block_threshold=0.75, allow_threshold=0.75, require_consensus_to_allow=True
+        )
         assert result["decision"] == "manual_review"
 
     def test_allow_without_consensus_requirement(self):
@@ -42,7 +46,9 @@ class TestAggregate:
             self._verdict("allow", 0.9),
             self._verdict("block", 0.3),
         ]
-        result = aggregate(verdicts, block_threshold=0.75, allow_threshold=0.75, require_consensus_to_allow=False)
+        result = aggregate(
+            verdicts, block_threshold=0.75, allow_threshold=0.75, require_consensus_to_allow=False
+        )
         assert result["decision"] == "allow"
 
     def test_manual_review_on_low_confidence(self):

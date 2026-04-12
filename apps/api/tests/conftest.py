@@ -16,8 +16,11 @@ from sqlalchemy.orm import sessionmaker
 
 @pytest.fixture()
 def db_session():
-    engine = create_engine("sqlite://", echo=False, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", echo=False, connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     from app.db import models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
     Session = sessionmaker(bind=engine)
     session = Session()
@@ -41,6 +44,7 @@ def client(monkeypatch):
 
     # Import models so Base knows about all tables
     from app.db import models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
 
     # Patch SessionLocal everywhere it's been imported

@@ -22,6 +22,8 @@ class PolicyConfig(BaseModel):
     require_consensus_to_allow: bool = False
     decisions: list[str] = Field(default_factory=lambda: ["block", "manual_review", "allow"])
     rule_overrides: list[RuleOverride] = Field(default_factory=list)
+
+
 def load_policy_config(data: dict[str, object]) -> PolicyConfig:
     """Parse and validate a policy configuration dict."""
     policy_data = data.get("policy", data)

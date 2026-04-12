@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 
 type Severity = Literal["low", "medium", "high", "critical"]
 
+
 class Rule(BaseModel):
     id: str
     title: str
@@ -19,6 +20,7 @@ class Rule(BaseModel):
     remediation: str = ""
     cwe_ids: list[str] = Field(default_factory=list)
     owasp_ids: list[str] = Field(default_factory=list)
+
 
 class Finding(BaseModel):
     rule_id: str

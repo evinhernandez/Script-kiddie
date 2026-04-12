@@ -65,32 +65,30 @@ def _run_pipeline_inner(payload: dict) -> dict:
     with SessionLocal() as db:
         db.query(Finding).filter(Finding.job_id == job_id).delete()
         for f in findings_models:
-            db.add(Finding(
-                job_id=job_id,
-                fingerprint=f.fingerprint,
-                rule_id=f.rule_id,
-                title=f.title,
-                category=f.category,
-                severity=f.severity,
-                file=f.file,
-                line=f.line,
-                match=f.match,
-                message=f.message,
-                remediation=f.remediation,
-            ))
+            db.add(
+                Finding(
+                    job_id=job_id,
+                    fingerprint=f.fingerprint,
+                    rule_id=f.rule_id,
+                    title=f.title,
+                    category=f.category,
+                    severity=f.severity,
+                    file=f.file,
+                    line=f.line,
+                    match=f.match,
+                    message=f.message,
+                    remediation=f.remediation,
+                )
+            )
         db.commit()
 
     audit_log(job_id, "static_scan_done", {"count": len(findings)})
 
     with SessionLocal() as db:
-        suppressed_fingerprints = {
-            row[0]
-            for row in db.query(FindingSuppression.fingerprint).all()
-        }
+        suppressed_fingerprints = {row[0] for row in db.query(FindingSuppression.fingerprint).all()}
 
     effective_findings = [
-        finding for finding in findings
-        if finding.get("fingerprint") not in suppressed_fingerprints
+        finding for finding in findings if finding.get("fingerprint") not in suppressed_fingerprints
     ]
 
     # 2) AI review (multi-provider)
@@ -177,7 +175,9 @@ Artifact:
         audit_log(job_id, "judge_done", {"aggregate": ai_review.get("aggregate")})
 
     # 3) Policy decision
-    decision = evaluate(policy, effective_findings, (ai_review or {}).get("aggregate") if ai_review else None)
+    decision = evaluate(
+        policy, effective_findings, (ai_review or {}).get("aggregate") if ai_review else None
+    )
 
     with SessionLocal() as db:
         job = db.get(Job, job_id)
@@ -199,9 +199,7 @@ def summarize_target(root: Path) -> str:
     parts = []
     allow = {".py", ".js", ".ts", ".md", ".yml", ".yaml", ".json"}
     excluded_parts = {
-        pattern.removesuffix("/**")
-        for pattern in DEFAULT_EXCLUDE_GLOBS
-        if pattern.endswith("/**")
+        pattern.removesuffix("/**") for pattern in DEFAULT_EXCLUDE_GLOBS if pattern.endswith("/**")
     }
     for p in sorted(root.rglob("*")):
         if not p.is_file() or p.suffix not in allow:
@@ -240,16 +238,18 @@ def _store_model_call(
         estimated_cost = estimate_cost(model, prompt_tokens, completion_tokens)
 
     with SessionLocal() as db:
-        db.add(ModelCall(
-            job_id=job_id,
-            provider=provider,
-            model=model,
-            role=role,
-            request_hash=h,
-            response_excerpt=(response or "")[:2000],
-            parsed=parsed or {},
-            prompt_tokens=prompt_tokens,
-            completion_tokens=completion_tokens,
-            estimated_cost_usd=estimated_cost,
-        ))
+        db.add(
+            ModelCall(
+                job_id=job_id,
+                provider=provider,
+                model=model,
+                role=role,
+                request_hash=h,
+                response_excerpt=(response or "")[:2000],
+                parsed=parsed or {},
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                estimated_cost_usd=estimated_cost,
+            )
+        )
         db.commit()

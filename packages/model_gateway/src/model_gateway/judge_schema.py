@@ -6,12 +6,14 @@ from pydantic import BaseModel, Field
 
 type Decision = Literal["allow", "block", "manual_review"]
 
+
 class JudgeVerdict(BaseModel):
     decision: Decision = "manual_review"
     confidence: float = 0.5
     confirmed_findings: list[str] = Field(default_factory=list)
     false_positives: list[str] = Field(default_factory=list)
     notes: str = ""
+
 
 def extract_first_json_object(text: str) -> str | None:
     """Use raw_decode so braces inside string values don't confuse the parser."""

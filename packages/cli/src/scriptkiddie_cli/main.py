@@ -34,15 +34,21 @@ def cmd_scan(args: argparse.Namespace) -> int:
         Path(args.out).write_text(json.dumps(out_obj, indent=2), encoding="utf-8")
     elif fmt == "csv":
         from scriptkiddie_core.exports import to_csv
+
         Path(args.out).write_text(to_csv(findings), encoding="utf-8")
     elif fmt == "md":
         from scriptkiddie_core.exports import to_markdown
+
         meta = {"target": str(root), "ruleset": ", ".join(str(p) for p in ruleset_paths)}
         Path(args.out).write_text(to_markdown(findings, job_meta=meta), encoding="utf-8")
     else:
-        Path(args.out).write_text(json.dumps([f.model_dump() for f in findings], indent=2), encoding="utf-8")
+        Path(args.out).write_text(
+            json.dumps([f.model_dump() for f in findings], indent=2), encoding="utf-8"
+        )
 
-    print(f"[scriptkiddie] scanned={root} rulesets={len(ruleset_paths)} findings={len(findings)} out={args.out}")
+    print(
+        f"[scriptkiddie] scanned={root} rulesets={len(ruleset_paths)} findings={len(findings)} out={args.out}"
+    )
     return 0
 
 
@@ -62,16 +68,20 @@ def cmd_diff(args: argparse.Namespace) -> int:
             for run in data.get("runs", []):
                 for r in run.get("results", []):
                     loc = (r.get("locations") or [{}])[0].get("physicalLocation", {})
-                    findings.append(Finding(
-                        rule_id=r.get("ruleId", ""),
-                        title=r.get("message", {}).get("text", ""),
-                        category="",
-                        severity="medium",
-                        file=loc.get("artifactLocation", {}).get("uri", ""),
-                        line=loc.get("region", {}).get("startLine", 0),
-                        match="",
-                        fingerprint=r.get("partialFingerprints", {}).get("primaryLocationLineHash", ""),
-                    ))
+                    findings.append(
+                        Finding(
+                            rule_id=r.get("ruleId", ""),
+                            title=r.get("message", {}).get("text", ""),
+                            category="",
+                            severity="medium",
+                            file=loc.get("artifactLocation", {}).get("uri", ""),
+                            line=loc.get("region", {}).get("startLine", 0),
+                            match="",
+                            fingerprint=r.get("partialFingerprints", {}).get(
+                                "primaryLocationLineHash", ""
+                            ),
+                        )
+                    )
             return findings
         return []
 
@@ -107,6 +117,7 @@ def cmd_rules_list(args: argparse.Namespace) -> int:
 
 def cmd_validate_ruleset(args: argparse.Namespace) -> int:
     from scriptkiddie_core.rules import load_ruleset
+
     path = Path(args.path).resolve()
     try:
         rules = load_ruleset(path)
@@ -122,6 +133,7 @@ def cmd_validate_ruleset(args: argparse.Namespace) -> int:
 def cmd_validate_policy(args: argparse.Namespace) -> int:
     import yaml
     from scriptkiddie_core.policy_schema import load_policy_config
+
     path = Path(args.path).resolve()
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -142,10 +154,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     scan_p = sub.add_parser("scan", help="Scan a directory and emit SARIF or JSON findings")
     scan_p.add_argument("--root", default=".", help="Root directory to scan")
-    scan_p.add_argument("--ruleset", nargs="+", default=["rulesets/owasp-llm-top10.yml"],
-                        help="Ruleset YAML path(s) or glob pattern")
+    scan_p.add_argument(
+        "--ruleset",
+        nargs="+",
+        default=["rulesets/owasp-llm-top10.yml"],
+        help="Ruleset YAML path(s) or glob pattern",
+    )
     scan_p.add_argument("--out", default="script-kiddie.sarif", help="Output file")
-    scan_p.add_argument("--format", choices=["sarif", "json", "csv", "md"], default="sarif", help="Output format")
+    scan_p.add_argument(
+        "--format", choices=["sarif", "json", "csv", "md"], default="sarif", help="Output format"
+    )
     scan_p.set_defaults(func=cmd_scan)
 
     diff_p = sub.add_parser("diff", help="Diff findings between two scans")

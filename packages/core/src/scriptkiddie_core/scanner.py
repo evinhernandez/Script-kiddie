@@ -49,22 +49,24 @@ def scan(root: Path, ruleset_path: Path, max_file_kb: int = 512) -> list[Finding
 
             for rx in pats:
                 for m in rx.finditer(txt):
-                    line = txt[:m.start()].count("\n") + 1
+                    line = txt[: m.start()].count("\n") + 1
                     snippet = (m.group(0) or "").strip()[:200]
-                    findings.append(Finding(
-                        rule_id=rule.id,
-                        title=rule.title,
-                        category=rule.category,
-                        severity=rule.severity,
-                        file=rel_path,
-                        line=line,
-                        match=snippet,
-                        message=rule.message,
-                        remediation=rule.remediation,
-                        cwe_ids=rule.cwe_ids,
-                        owasp_ids=rule.owasp_ids,
-                        fingerprint=_fingerprint(rule.id, rel_path, snippet),
-                    ))
+                    findings.append(
+                        Finding(
+                            rule_id=rule.id,
+                            title=rule.title,
+                            category=rule.category,
+                            severity=rule.severity,
+                            file=rel_path,
+                            line=line,
+                            match=snippet,
+                            message=rule.message,
+                            remediation=rule.remediation,
+                            cwe_ids=rule.cwe_ids,
+                            owasp_ids=rule.owasp_ids,
+                            fingerprint=_fingerprint(rule.id, rel_path, snippet),
+                        )
+                    )
     return findings
 
 

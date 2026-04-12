@@ -6,8 +6,18 @@ import io
 from scriptkiddie_core.models import Finding
 
 COLUMNS = [
-    "rule_id", "title", "category", "severity", "file", "line",
-    "match", "message", "remediation", "cwe_ids", "owasp_ids", "fingerprint",
+    "rule_id",
+    "title",
+    "category",
+    "severity",
+    "file",
+    "line",
+    "match",
+    "message",
+    "remediation",
+    "cwe_ids",
+    "owasp_ids",
+    "fingerprint",
 ]
 
 

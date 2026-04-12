@@ -11,10 +11,12 @@ def log(
     actor: str = "system",
 ):
     with SessionLocal() as db:
-        db.add(AuditEvent(
-            job_id=job_id,
-            event_type=event_type,
-            actor=actor,
-            details=details or {},
-        ))
+        db.add(
+            AuditEvent(
+                job_id=job_id,
+                event_type=event_type,
+                actor=actor,
+                details=details or {},
+            )
+        )
         db.commit()

@@ -35,7 +35,10 @@ def _enforce_decisions(policy: dict, decision: dict[str, object]) -> dict[str, o
     if decision["decision"] in order:
         return decision
     fallback = order[0]
-    return {"decision": fallback, "reason": f"policy override: {decision['decision']} not in decisions list"}
+    return {
+        "decision": fallback,
+        "reason": f"policy override: {decision['decision']} not in decisions list",
+    }
 
 
 def evaluate(
@@ -75,7 +78,10 @@ def evaluate(
     if worst >= floor_val:
         return _enforce_decisions(
             policy,
-            {"decision": "block", "reason": f"static gate: severity >= {block_floor} (worst={worst_id})"},
+            {
+                "decision": "block",
+                "reason": f"static gate: severity >= {block_floor} (worst={worst_id})",
+            },
         )
 
     # 2) Judge gate

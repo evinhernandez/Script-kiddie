@@ -68,6 +68,11 @@ class TestFinding:
     def test_invalid_severity(self):
         with pytest.raises(ValidationError):
             Finding(
-                rule_id="R1", title="T", category="c", severity="oops",
-                file="a.py", line=1, match="x",
+                rule_id="R1",
+                title="T",
+                category="c",
+                severity="oops",
+                file="a.py",
+                line=1,
+                match="x",
             )

@@ -4,7 +4,9 @@ from .models import Finding
 
 
 def _sarif_level(sev: str) -> str:
-    return {"low": "note", "medium": "warning", "high": "error", "critical": "error"}.get(sev, "warning")
+    return {"low": "note", "medium": "warning", "high": "error", "critical": "error"}.get(
+        sev, "warning"
+    )
 
 
 def to_sarif(findings: list[Finding]) -> dict[str, object]:
@@ -32,12 +34,14 @@ def to_sarif(findings: list[Finding]) -> dict[str, object]:
             "ruleId": f.rule_id,
             "level": _sarif_level(f.severity),
             "message": {"text": f.message or f.title},
-            "locations": [{
-                "physicalLocation": {
-                    "artifactLocation": {"uri": f.file},
-                    "region": {"startLine": f.line},
+            "locations": [
+                {
+                    "physicalLocation": {
+                        "artifactLocation": {"uri": f.file},
+                        "region": {"startLine": f.line},
+                    }
                 }
-            }],
+            ],
         }
 
         if f.fingerprint:
@@ -50,8 +54,10 @@ def to_sarif(findings: list[Finding]) -> dict[str, object]:
     return {
         "version": "2.1.0",
         "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
-        "runs": [{
-            "tool": {"driver": {"name": "script-kiddie", "rules": list(rules.values())}},
-            "results": results
-        }]
+        "runs": [
+            {
+                "tool": {"driver": {"name": "script-kiddie", "rules": list(rules.values())}},
+                "results": results,
+            }
+        ],
     }

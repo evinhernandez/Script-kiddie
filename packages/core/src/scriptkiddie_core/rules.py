@@ -31,12 +31,15 @@ DEFAULT_EXCLUDE_GLOBS = [
     "**/.pytest_cache/**",
 ]
 
+
 def load_ruleset(path: str | Path) -> list[Rule]:
     data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     return [Rule(**r) for r in data.get("rules", [])]
 
+
 def _spec(globs: list[str]) -> PathSpec:
     return PathSpec.from_lines("gitignore", globs)
+
 
 def iter_files(root: Path, include: list[str], exclude: list[str]) -> list[Path]:
     inc = _spec(include or ["**/*"])
@@ -53,6 +56,7 @@ def iter_files(root: Path, include: list[str], exclude: list[str]) -> list[Path]
             continue
         out.append(p)
     return out
+
 
 def compile_patterns(rule: Rule) -> list[re.Pattern[str]]:
     compiled = []

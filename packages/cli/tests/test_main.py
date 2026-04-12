@@ -5,7 +5,13 @@ from pathlib import Path
 
 from scriptkiddie_cli.main import build_parser, cmd_rules_list, cmd_scan
 
-CORE_FIXTURES = Path(__file__).resolve().parent.parent.parent.parent / "packages" / "core" / "tests" / "fixtures"
+CORE_FIXTURES = (
+    Path(__file__).resolve().parent.parent.parent.parent
+    / "packages"
+    / "core"
+    / "tests"
+    / "fixtures"
+)
 
 
 class TestCmdScan:
@@ -15,13 +21,19 @@ class TestCmdScan:
         out_file = tmp_path / "output.sarif"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "scan",
-            "--root", str(tmp_path),
-            "--ruleset", str(CORE_FIXTURES / "valid_ruleset.yml"),
-            "--out", str(out_file),
-            "--format", "sarif",
-        ])
+        args = parser.parse_args(
+            [
+                "scan",
+                "--root",
+                str(tmp_path),
+                "--ruleset",
+                str(CORE_FIXTURES / "valid_ruleset.yml"),
+                "--out",
+                str(out_file),
+                "--format",
+                "sarif",
+            ]
+        )
         ret = cmd_scan(args)
         assert ret == 0
         assert out_file.exists()
@@ -35,13 +47,19 @@ class TestCmdScan:
         out_file = tmp_path / "output.json"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "scan",
-            "--root", str(tmp_path),
-            "--ruleset", str(CORE_FIXTURES / "valid_ruleset.yml"),
-            "--out", str(out_file),
-            "--format", "json",
-        ])
+        args = parser.parse_args(
+            [
+                "scan",
+                "--root",
+                str(tmp_path),
+                "--ruleset",
+                str(CORE_FIXTURES / "valid_ruleset.yml"),
+                "--out",
+                str(out_file),
+                "--format",
+                "json",
+            ]
+        )
         ret = cmd_scan(args)
         assert ret == 0
 
@@ -53,12 +71,17 @@ class TestCmdScan:
         out_file = tmp_path / "output.sarif"
 
         parser = build_parser()
-        args = parser.parse_args([
-            "scan",
-            "--root", str(tmp_path),
-            "--ruleset", str(CORE_FIXTURES / "valid_ruleset.yml"),
-            "--out", str(out_file),
-        ])
+        args = parser.parse_args(
+            [
+                "scan",
+                "--root",
+                str(tmp_path),
+                "--ruleset",
+                str(CORE_FIXTURES / "valid_ruleset.yml"),
+                "--out",
+                str(out_file),
+            ]
+        )
         ret = cmd_scan(args)
         assert ret == 0
 

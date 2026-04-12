@@ -11,6 +11,7 @@ router = APIRouter()
 
 _ALLOWED_EVENTS = {"scan.completed", "policy.block", "policy.allow"}
 
+
 class WebhookRequest(BaseModel):
     url: str
     events: list[str] = Field(default_factory=lambda: ["scan.completed"])
@@ -41,10 +42,16 @@ def create_webhook(req: WebhookRequest):
 def list_webhooks():
     with SessionLocal() as db:
         rows = db.query(Webhook).all()
-        return [{
-            "id": w.id, "url": w.url, "events": w.events, "active": w.active,
-            "created_at": str(w.created_at),
-        } for w in rows]
+        return [
+            {
+                "id": w.id,
+                "url": w.url,
+                "events": w.events,
+                "active": w.active,
+                "created_at": str(w.created_at),
+            }
+            for w in rows
+        ]
 
 
 @router.delete("/{webhook_id}", dependencies=[Depends(require_api_key)])

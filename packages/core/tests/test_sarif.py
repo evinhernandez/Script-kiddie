@@ -51,7 +51,12 @@ class TestToSarif:
         assert loc["region"]["startLine"] == 10
 
     def test_severity_mapping(self):
-        for sev, expected in [("low", "note"), ("medium", "warning"), ("high", "error"), ("critical", "error")]:
+        for sev, expected in [
+            ("low", "note"),
+            ("medium", "warning"),
+            ("high", "error"),
+            ("critical", "error"),
+        ]:
             sarif = to_sarif([_make_finding(severity=sev)])
             assert sarif["runs"][0]["results"][0]["level"] == expected
 

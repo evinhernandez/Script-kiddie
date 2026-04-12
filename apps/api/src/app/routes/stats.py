@@ -18,7 +18,9 @@ def get_stats():
 
         # Severity breakdown
         severity_counts = {}
-        for row in db.query(Finding.severity, sa_func.count(Finding.id)).group_by(Finding.severity).all():
+        for row in (
+            db.query(Finding.severity, sa_func.count(Finding.id)).group_by(Finding.severity).all()
+        ):
             severity_counts[row[0]] = row[1]
 
         # Decision breakdown
@@ -28,9 +30,13 @@ def get_stats():
 
         # Top rules
         top_rules = []
-        for row in db.query(Finding.rule_id, sa_func.count(Finding.id)).group_by(Finding.rule_id).order_by(
-            sa_func.count(Finding.id).desc()
-        ).limit(10).all():
+        for row in (
+            db.query(Finding.rule_id, sa_func.count(Finding.id))
+            .group_by(Finding.rule_id)
+            .order_by(sa_func.count(Finding.id).desc())
+            .limit(10)
+            .all()
+        ):
             top_rules.append({"rule_id": row[0], "count": row[1]})
 
         # Total cost

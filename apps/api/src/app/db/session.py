@@ -10,11 +10,14 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
 
+
 class Base(DeclarativeBase):
     pass
 
+
 def init_db():
     from app.db import models  # noqa: F401
+
     retries = 10
     delay_s = 1.0
     for attempt in range(retries):
