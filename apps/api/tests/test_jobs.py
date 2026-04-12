@@ -159,7 +159,7 @@ class TestSuppressions:
         )
         assert resp.status_code == 200
 
-        suppressions = client.get("/jobs/findings/suppressions", headers=AUTH)
+        suppressions = client.get("/jobs/suppressions", headers=AUTH)
         assert suppressions.status_code == 200
         assert suppressions.json()[0]["fingerprint"] == "fp-1"
         assert suppressions.json()[0]["rule_id"] == "SK-001"
