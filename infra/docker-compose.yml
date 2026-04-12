@@ -21,6 +21,7 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: scriptkiddie-ollama
+    profiles: ["llm"]
     # Only expose to internal network
     # ports: ["11434:11434"]
     volumes:
@@ -32,7 +33,7 @@ services:
       dockerfile: apps/api/Dockerfile
     env_file:
       - ../apps/api/.env
-    depends_on: [postgres, redis, ollama]
+    depends_on: [postgres, redis]
     ports: ["8000:8000"]
     volumes:
       # Mount only what the scanner needs — read-only where possible
@@ -47,7 +48,7 @@ services:
     command: ["bash", "-lc", "celery -A app.worker.celery_app worker -l info"]
     env_file:
       - ../apps/api/.env
-    depends_on: [api, redis, postgres, ollama]
+    depends_on: [api, redis, postgres]
     volumes:
       - ../rulesets:/workspace/rulesets:ro
       - ../policies:/workspace/policies:ro

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import os
 from pathlib import Path
 
-from app.config import OLLAMA_BASE_URL, OLLAMA_MODEL_ANALYZER, OLLAMA_MODEL_JUDGE, POLICY_PATH
+from app.config import OLLAMA_BASE_URL, OLLAMA_MODEL_ANALYZER, OLLAMA_MODEL_JUDGE, OLLAMA_MODEL_JUDGE_2, POLICY_PATH
 from app.db.models import Finding, Job, ModelCall
 from app.db.session import SessionLocal
 from app.services.audit import log as audit_log
@@ -15,8 +16,26 @@ from model_gateway.registry import load_providers
 from scriptkiddie_core.sarif import to_sarif
 from scriptkiddie_core.scanner import scan as static_scan
 
+logger = logging.getLogger(__name__)
+
 
 def run_pipeline(payload: dict) -> dict:
+    """Outer wrapper — marks the job failed if anything raises."""
+    job_id = payload.get("job_id")
+    try:
+        return _run_pipeline_inner(payload)
+    except Exception as exc:
+        logger.exception("Pipeline failed for job %s", job_id)
+        with SessionLocal() as db:
+            job = db.get(Job, job_id)
+            if job:
+                job.status = "failed"
+                job.decision_reason = str(exc)
+                db.commit()
+        return {"error": str(exc), "job_id": job_id}
+
+
+def _run_pipeline_inner(payload: dict) -> dict:
     job_id = payload["job_id"]
 
     with SessionLocal() as db:
@@ -101,11 +120,12 @@ Artifact:
         )
         audit_log(job_id, "analyzer_done", {"model": analyzer_model})
 
-        # Build judges from config or default self-consistency
+        # Build judges — use a second model if configured for genuine diversity
         judge_model = OLLAMA_MODEL_JUDGE
+        judge_model_2 = OLLAMA_MODEL_JUDGE_2 or judge_model
         judges = [
             JudgeConfig(provider=default_provider, model=judge_model),
-            JudgeConfig(provider=default_provider, model=judge_model),
+            JudgeConfig(provider=default_provider, model=judge_model_2),
         ]
 
         block_thr = float(policy.get("judge_block_confidence_threshold", 0.75))
