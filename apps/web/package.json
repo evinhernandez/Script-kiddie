@@ -1,6 +1,7 @@
 {
   "name": "scriptkiddie-web",
   "private": true,
+  "packageManager": "npm@11.12.1",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
