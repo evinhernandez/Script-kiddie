@@ -1,6 +1,10 @@
 FROM node:20-alpine
+
 WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
 COPY . .
-RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
+RUN npm run build
+ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["npm","run","dev","--","-H","0.0.0.0","-p","3000"]
+CMD ["npm","run","start","--","-H","0.0.0.0","-p","3000"]

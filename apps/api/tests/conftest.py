@@ -8,17 +8,19 @@ os.environ["API_KEY"] = "test-key"
 os.environ["REDIS_URL"] = "redis://localhost:6379/0"
 
 import pytest
+from app.db.session import Base
 from fastapi.testclient import TestClient
 from sqlalchemy import StaticPool, create_engine
 from sqlalchemy.orm import sessionmaker
 
-from app.db.session import Base
-
 
 @pytest.fixture()
 def db_session():
-    engine = create_engine("sqlite://", echo=False, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    engine = create_engine(
+        "sqlite://", echo=False, connect_args={"check_same_thread": False}, poolclass=StaticPool
+    )
     from app.db import models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
     Session = sessionmaker(bind=engine)
     session = Session()
@@ -42,6 +44,7 @@ def client(monkeypatch):
 
     # Import models so Base knows about all tables
     from app.db import models  # noqa: F401
+
     Base.metadata.create_all(bind=engine)
 
     # Patch SessionLocal everywhere it's been imported

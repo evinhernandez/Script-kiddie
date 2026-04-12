@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 class RuleOverride(BaseModel):
     rule_id: str
     action: Literal["block", "warn", "suppress"] = "warn"
-    severity_override: Optional[str] = None
+    severity_override: str | None = None
     reason: str = ""
 
 
@@ -18,13 +18,13 @@ class PolicyConfig(BaseModel):
     description: str = ""
     block_if_severity_at_or_above: str = "critical"
     judge_block_confidence_threshold: float = 0.75
-    judge_allow_confidence_threshold: Optional[float] = None
+    judge_allow_confidence_threshold: float | None = None
     require_consensus_to_allow: bool = False
-    decisions: List[str] = Field(default_factory=lambda: ["block", "manual_review", "allow"])
-    rule_overrides: List[RuleOverride] = Field(default_factory=list)
+    decisions: list[str] = Field(default_factory=lambda: ["block", "manual_review", "allow"])
+    rule_overrides: list[RuleOverride] = Field(default_factory=list)
 
 
-def load_policy_config(data: dict) -> PolicyConfig:
+def load_policy_config(data: dict[str, object]) -> PolicyConfig:
     """Parse and validate a policy configuration dict."""
     policy_data = data.get("policy", data)
     # Convert rule_overrides from dict format if needed

@@ -19,7 +19,9 @@ class OpenAICompatProvider:
         timeout_s: int = 180,
         provider_name: str | None = None,
     ):
-        self.base_url = (base_url or os.getenv("OPENAI_COMPAT_BASE_URL", "http://localhost:8080")).rstrip("/")
+        self.base_url = (
+            base_url or os.getenv("OPENAI_COMPAT_BASE_URL", "http://localhost:8080")
+        ).rstrip("/")
         self.api_key = api_key or os.getenv("OPENAI_COMPAT_API_KEY", "")
         self.timeout_s = timeout_s
         if provider_name:

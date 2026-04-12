@@ -57,9 +57,10 @@ services:
     build:
       context: ../apps/web
       dockerfile: Dockerfile
+    env_file:
+      - ../apps/api/.env
     environment:
-      NEXT_PUBLIC_API_BASE: "http://localhost:8000"
-      # API key is NOT exposed to the client — requests go through server-side proxy
+      API_BASE: "http://api:8000"
     depends_on: [api]
     ports: ["3000:3000"]
 

@@ -21,7 +21,8 @@ rules:
     file_globs: ["**/*.py", "**/*.js", "**/*.ts"]
     keywords: ["query", "search", "similarity", "vector"]
     patterns:
-      - '\b(similarity_search|query|search)\b(?!.*\b(filter|where|tenant|namespace|collection)\b)'
+      - '\b(similarity_search|similaritySearch|vector_search|vectorSearch|semantic_search|semanticSearch|knn_search)\s*\((?!.*\b(filter|where|tenant|namespace|collection)\b)'
+      - '\b(query|search)\s*\(.*\b(vector|embedding|similarity|semantic|retriev|document)\b(?!.*\b(filter|where|tenant|namespace|collection)\b)'
     message: "Vector DB query does not appear to filter by tenant."
     remediation: "Always include tenant ID in vector DB queries via metadata filters or separate collections per tenant."
 

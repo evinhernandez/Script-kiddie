@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, List
 
 from scriptkiddie_core.models import Finding
 
 
-def to_json(findings: List[Finding], job_meta: Dict[str, Any] | None = None) -> str:
+def to_json(findings: list[Finding], job_meta: dict[str, object] | None = None) -> str:
     output = {
         "metadata": job_meta or {},
         "total_findings": len(findings),
@@ -16,10 +15,10 @@ def to_json(findings: List[Finding], job_meta: Dict[str, Any] | None = None) -> 
     return json.dumps(output, indent=2)
 
 
-def _summarize(findings: List[Finding]) -> Dict[str, Any]:
-    by_severity: Dict[str, int] = {}
-    by_category: Dict[str, int] = {}
-    by_rule: Dict[str, int] = {}
+def _summarize(findings: list[Finding]) -> dict[str, dict[str, int]]:
+    by_severity: dict[str, int] = {}
+    by_category: dict[str, int] = {}
+    by_rule: dict[str, int] = {}
     for f in findings:
         by_severity[f.severity] = by_severity.get(f.severity, 0) + 1
         by_category[f.category] = by_category.get(f.category, 0) + 1

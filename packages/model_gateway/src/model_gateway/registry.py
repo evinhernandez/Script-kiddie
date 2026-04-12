@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
 
 import yaml
 
 from .providers.base import ModelProvider
 from .providers.ollama import OllamaProvider
 from .providers.openai_compat import OpenAICompatProvider
-
 
 _PROVIDER_CLASSES = {
     "ollama": OllamaProvider,
@@ -26,11 +24,12 @@ _LAZY_PROVIDERS = {
 def _import_class(dotted: str):
     module_path, class_name = dotted.rsplit(":", 1)
     import importlib
+
     mod = importlib.import_module(module_path)
     return getattr(mod, class_name)
 
 
-def _build_provider(config: dict[str, Any]) -> ModelProvider:
+def _build_provider(config: dict[str, object]) -> ModelProvider:
     provider_type = config.get("type", "ollama")
 
     if provider_type in _PROVIDER_CLASSES:
@@ -44,6 +43,12 @@ def _build_provider(config: dict[str, Any]) -> ModelProvider:
     return cls(**kwargs)
 
 
+def _default_providers() -> dict[str, ModelProvider]:
+    return {
+        "ollama": OllamaProvider(base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
+    }
+
+
 def load_providers(config_path: str | Path | None = None) -> dict[str, ModelProvider]:
     """Load providers from config file or environment."""
     providers: dict[str, ModelProvider] = {}
@@ -53,7 +58,7 @@ def load_providers(config_path: str | Path | None = None) -> dict[str, ModelProv
         data = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
         for name, cfg in (data.get("providers") or {}).items():
             providers[name] = _build_provider(cfg)
-        return providers
+        return providers or _default_providers()
 
     # Try MODEL_PROVIDERS env var (YAML string)
     env_config = os.getenv("MODEL_PROVIDERS")
@@ -67,13 +72,10 @@ def load_providers(config_path: str | Path | None = None) -> dict[str, ModelProv
             if "type" not in cfg:
                 raise ValueError(f"Provider config for '{name}' missing required 'type' field")
             providers[name] = _build_provider(cfg)
-        return providers
+        return providers or _default_providers()
 
     # Default: Ollama provider from env
-    providers["ollama"] = OllamaProvider(
-        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    )
-    return providers
+    return _default_providers()
 
 
 def get_provider(name: str, providers: dict[str, ModelProvider] | None = None) -> ModelProvider:

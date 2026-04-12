@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
 
 import yaml
 
@@ -13,7 +12,7 @@ def load_policy(path: str | Path) -> dict:
     return data.get("policy", {})
 
 
-def _get_rule_overrides(policy: dict) -> Dict[str, Dict[str, Any]]:
+def _get_rule_overrides(policy: dict) -> dict[str, dict[str, object]]:
     """Parse rule_overrides into a lookup by rule_id."""
     overrides_raw = policy.get("rule_overrides", [])
     overrides = {}
@@ -29,17 +28,24 @@ def _get_rule_overrides(policy: dict) -> Dict[str, Dict[str, Any]]:
     return overrides
 
 
-def _enforce_decisions(policy: dict, decision: Dict[str, Any]) -> Dict[str, Any]:
+def _enforce_decisions(policy: dict, decision: dict[str, object]) -> dict[str, object]:
     order = policy.get("decisions")
     if not order:
         return decision
     if decision["decision"] in order:
         return decision
     fallback = order[0]
-    return {"decision": fallback, "reason": f"policy override: {decision['decision']} not in decisions list"}
+    return {
+        "decision": fallback,
+        "reason": f"policy override: {decision['decision']} not in decisions list",
+    }
 
 
-def evaluate(policy: dict, findings: List[dict], judge_aggregate: dict | None) -> Dict[str, Any]:
+def evaluate(
+    policy: dict,
+    findings: list[dict[str, object]],
+    judge_aggregate: dict[str, object] | None,
+) -> dict[str, object]:
     overrides = _get_rule_overrides(policy)
 
     # Apply per-rule overrides: suppress findings, override severity
@@ -72,7 +78,10 @@ def evaluate(policy: dict, findings: List[dict], judge_aggregate: dict | None) -
     if worst >= floor_val:
         return _enforce_decisions(
             policy,
-            {"decision": "block", "reason": f"static gate: severity >= {block_floor} (worst={worst_id})"},
+            {
+                "decision": "block",
+                "reason": f"static gate: severity >= {block_floor} (worst={worst_id})",
+            },
         )
 
     # 2) Judge gate

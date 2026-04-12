@@ -12,6 +12,7 @@ It combines **static regex-based rules** (OWASP LLM Top 10, agent guardrails, da
 
 | Layer | Technology |
 |-------|-----------|
+| Python Runtime | Python 3.14.4 |
 | Frontend | Next.js 15 + React 19 + Tailwind CSS |
 | Backend API | FastAPI + Uvicorn |
 | Task Queue | Celery + Redis |
@@ -42,6 +43,10 @@ Script-kiddie/
 ---
 
 ## Quickstart (Docker)
+
+### Python Baseline
+
+The Python services and packages target **Python 3.14.4**. The project metadata is constrained to the Python 3.14 line, and the API/container tooling uses `python:3.14.4-slim`.
 
 ### 1. Start the Stack
 
@@ -231,7 +236,7 @@ policy:
 | `GET` | `/jobs/{id}/diff?baseline_job_id=X` | Diff two scans |
 | `POST` | `/findings/{fingerprint}/suppress` | Suppress a finding |
 | `DELETE` | `/findings/{fingerprint}/suppress` | Unsuppress a finding |
-| `GET` | `/suppressions` | List suppressions |
+| `GET` | `/jobs/findings/suppressions` | List suppressions |
 | `GET` | `/snippets` | List snippets |
 | `GET` | `/stats` | Aggregate statistics |
 | `POST` | `/webhooks` | Register webhook |
@@ -244,7 +249,7 @@ Simple API key model for the MVP:
 
 - Set `API_KEY` in `apps/api/.env` (default: `dev-local-key`)
 - Pass as header: `X-API-Key: dev-local-key`
-- The Web UI uses `NEXT_PUBLIC_API_KEY` to call the API
+- The Web UI should call the API through the server-side Next.js proxy, which reads `API_KEY` server-side
 - Comparison uses `hmac.compare_digest()` (timing-safe)
 
 ---

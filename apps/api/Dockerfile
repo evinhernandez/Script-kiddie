@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.14.4-slim
 
 ENV PIP_ROOT_USER_ACTION=ignore
 

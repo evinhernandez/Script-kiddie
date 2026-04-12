@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { apiGet, API_BASE } from "../../../lib/api";
+import { apiGet } from "../../../lib/api";
 
 export default function JobDetail() {
   const params = useParams<{ id: string }>();
@@ -28,7 +28,7 @@ export default function JobDetail() {
     return () => clearInterval(t);
   }, [jobId]);
 
-  const sarifUrl = `${API_BASE}/jobs/${jobId}/sarif`;
+  const sarifUrl = jobId ? `/api/jobs/${jobId}/sarif` : "";
 
   return (
     <main className="space-y-6">

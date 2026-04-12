@@ -49,13 +49,15 @@ class TestJudgeVerdict:
         assert v.confidence == 0.5
 
     def test_from_dict(self):
-        v = JudgeVerdict.model_validate({
-            "decision": "block",
-            "confidence": 0.95,
-            "confirmed_findings": ["SK-001"],
-            "false_positives": [],
-            "notes": "bad code",
-        })
+        v = JudgeVerdict.model_validate(
+            {
+                "decision": "block",
+                "confidence": 0.95,
+                "confirmed_findings": ["SK-001"],
+                "false_positives": [],
+                "notes": "bad code",
+            }
+        )
         assert v.decision == "block"
         assert v.confidence == 0.95
         assert v.confirmed_findings == ["SK-001"]

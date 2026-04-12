@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 import pytest
-
 from scriptkiddie_core.models import Rule
 from scriptkiddie_core.rules import compile_patterns, iter_files, load_ruleset
 
@@ -72,3 +70,15 @@ class TestIterFiles:
         (tmp_path / "b.js").write_text("y")
         files = iter_files(tmp_path, ["**/*"], [])
         assert len(files) == 2
+
+    def test_default_excludes_generated_and_vendor_dirs(self, tmp_path):
+        (tmp_path / "apps" / "web" / "src").mkdir(parents=True)
+        (tmp_path / "apps" / "web" / "src" / "app.py").write_text("print('ok')")
+        (tmp_path / "apps" / "web" / "node_modules").mkdir(parents=True)
+        (tmp_path / "apps" / "web" / "node_modules" / "pkg.js").write_text("exec(model_response)")
+        (tmp_path / "apps" / "web" / ".next").mkdir(parents=True)
+        (tmp_path / "apps" / "web" / ".next" / "bundle.js").write_text("exec(model_response)")
+
+        files = iter_files(tmp_path, ["**/*"], [])
+
+        assert [file.relative_to(tmp_path).as_posix() for file in files] == ["apps/web/src/app.py"]

@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List
-
 from scriptkiddie_core.models import Finding
 
 _SEV_ICON = {"critical": "!!!", "high": "!!", "medium": "!", "low": "."}
 
 
-def to_markdown(findings: List[Finding], job_meta: Dict[str, Any] | None = None) -> str:
+def to_markdown(findings: list[Finding], job_meta: dict[str, object] | None = None) -> str:
     lines: list[str] = []
     meta = job_meta or {}
 
@@ -26,7 +24,7 @@ def to_markdown(findings: List[Finding], job_meta: Dict[str, Any] | None = None)
     lines.append("")
 
     # Summary table
-    sev_counts: Dict[str, int] = {}
+    sev_counts: dict[str, int] = {}
     for f in findings:
         sev_counts[f.severity] = sev_counts.get(f.severity, 0) + 1
 
@@ -44,7 +42,6 @@ def to_markdown(findings: List[Finding], job_meta: Dict[str, Any] | None = None)
         lines.append("## Findings")
         lines.append("")
         for f in findings:
-            icon = _SEV_ICON.get(f.severity, "?")
             lines.append(f"### [{f.severity.upper()}] {f.title}")
             lines.append("")
             lines.append(f"- **Rule:** `{f.rule_id}`")

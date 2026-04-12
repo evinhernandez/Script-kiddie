@@ -1,7 +1,9 @@
 from __future__ import annotations
-from sqlalchemy import String, Text, Integer, Float, DateTime, func, ForeignKey, JSON
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from app.db.session import Base
+from sqlalchemy import JSON, DateTime, Float, ForeignKey, Integer, String, Text, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 
 class Job(Base):
     __tablename__ = "jobs"
@@ -15,16 +17,20 @@ class Job(Base):
     decision: Mapped[str] = mapped_column(String(32), default="manual_review")
     decision_reason: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    updated_at: Mapped[str] = mapped_column(DateTime(timezone=True), onupdate=func.now(), server_default=func.now())
+    updated_at: Mapped[str] = mapped_column(
+        DateTime(timezone=True), onupdate=func.now(), server_default=func.now()
+    )
 
     findings = relationship("Finding", back_populates="job", cascade="all, delete-orphan")
     model_calls = relationship("ModelCall", back_populates="job", cascade="all, delete-orphan")
     audit_events = relationship("AuditEvent", back_populates="job", cascade="all, delete-orphan")
 
+
 class Finding(Base):
     __tablename__ = "findings"
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     job_id: Mapped[str] = mapped_column(String(64), ForeignKey("jobs.id"), index=True)
+    fingerprint: Mapped[str] = mapped_column(String(64), index=True)
     rule_id: Mapped[str] = mapped_column(String(64), index=True)
     title: Mapped[str] = mapped_column(Text)
     category: Mapped[str] = mapped_column(String(64))
@@ -36,6 +42,7 @@ class Finding(Base):
     remediation: Mapped[str] = mapped_column(Text, default="")
 
     job = relationship("Job", back_populates="findings")
+
 
 class ModelCall(Base):
     __tablename__ = "model_calls"
@@ -53,6 +60,7 @@ class ModelCall(Base):
     created_at: Mapped[str] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     job = relationship("Job", back_populates="model_calls")
+
 
 class AuditEvent(Base):
     __tablename__ = "audit_events"

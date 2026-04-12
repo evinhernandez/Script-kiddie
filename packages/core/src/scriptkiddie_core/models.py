@@ -1,22 +1,26 @@
 from __future__ import annotations
-from typing import List, Literal
+
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
-Severity = Literal["low","medium","high","critical"]
+type Severity = Literal["low", "medium", "high", "critical"]
+
 
 class Rule(BaseModel):
     id: str
     title: str
     category: str = "ai-security"
     severity: Severity = "medium"
-    file_globs: List[str] = Field(default_factory=lambda: ["**/*"])
-    exclude_globs: List[str] = Field(default_factory=list)
-    patterns: List[str] = Field(default_factory=list)
-    keywords: List[str] = Field(default_factory=list)
+    file_globs: list[str] = Field(default_factory=lambda: ["**/*"])
+    exclude_globs: list[str] = Field(default_factory=list)
+    patterns: list[str] = Field(default_factory=list)
+    keywords: list[str] = Field(default_factory=list)
     message: str = ""
     remediation: str = ""
-    cwe_ids: List[str] = Field(default_factory=list)
-    owasp_ids: List[str] = Field(default_factory=list)
+    cwe_ids: list[str] = Field(default_factory=list)
+    owasp_ids: list[str] = Field(default_factory=list)
+
 
 class Finding(BaseModel):
     rule_id: str
@@ -28,6 +32,6 @@ class Finding(BaseModel):
     match: str
     message: str = ""
     remediation: str = ""
-    cwe_ids: List[str] = Field(default_factory=list)
-    owasp_ids: List[str] = Field(default_factory=list)
+    cwe_ids: list[str] = Field(default_factory=list)
+    owasp_ids: list[str] = Field(default_factory=list)
     fingerprint: str = ""

@@ -3,18 +3,18 @@ from __future__ import annotations
 import json
 import logging
 import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, List
+from dataclasses import dataclass
 
 from .judge_schema import JudgeVerdict, extract_first_json_object
 from .pricing import estimate_cost
+from .providers.base import ModelProvider, ModelResponse
 
 logger = logging.getLogger(__name__)
 
 
-@dataclass
+@dataclass(slots=True)
 class JudgeConfig:
-    provider: Any
+    provider: ModelProvider
     model: str
     weight: float = 1.0
     fallback_model: str | None = None
@@ -22,7 +22,13 @@ class JudgeConfig:
     retry_delay: float = 1.0
 
 
-def _call_with_retry(provider, model: str, prompt: str, system: str, config: JudgeConfig):
+def _call_with_retry(
+    provider: ModelProvider,
+    model: str,
+    prompt: str,
+    system: str,
+    config: JudgeConfig,
+) -> ModelResponse:
     """Call provider with retry and fallback."""
     last_error = None
     for attempt in range(config.max_retries):
@@ -30,9 +36,15 @@ def _call_with_retry(provider, model: str, prompt: str, system: str, config: Jud
             return provider.generate(model, prompt=prompt, system=system)
         except Exception as e:
             last_error = e
-            logger.warning("Judge call failed (attempt %d/%d, model=%s): %s", attempt + 1, config.max_retries, model, e)
+            logger.warning(
+                "Judge call failed (attempt %d/%d, model=%s): %s",
+                attempt + 1,
+                config.max_retries,
+                model,
+                e,
+            )
             if attempt < config.max_retries - 1:
-                time.sleep(config.retry_delay * (2 ** attempt))
+                time.sleep(config.retry_delay * (2**attempt))
 
     # Try fallback model if configured
     if config.fallback_model and config.fallback_model != model:
@@ -47,15 +59,15 @@ def _call_with_retry(provider, model: str, prompt: str, system: str, config: Jud
 
 def run_multi_judge(
     artifact: str,
-    findings: List[Dict[str, Any]],
-    judges: List[JudgeConfig],
+    findings: list[dict[str, object]],
+    judges: list[JudgeConfig],
     block_threshold: float = 0.75,
     allow_threshold: float | None = None,
     require_consensus_to_allow: bool = True,
-) -> Dict[str, Any]:
+) -> dict[str, object]:
     if allow_threshold is None:
         allow_threshold = block_threshold
-    verdicts: List[Dict[str, Any]] = []
+    verdicts: list[dict[str, object]] = []
     total_cost = 0.0
 
     for j in judges:
@@ -76,7 +88,7 @@ Artifact:
 Proposed findings:
 {json.dumps(findings)[:6000]}
 """
-        verdict_entry: Dict[str, Any] = {
+        verdict_entry: dict[str, object] = {
             "judge": f"{getattr(j.provider, 'name', 'provider')}:{j.model}",
             "parsed": None,
             "raw": "",
@@ -95,18 +107,24 @@ Proposed findings:
             if resp.usage:
                 verdict_entry["prompt_tokens"] = resp.usage.prompt_tokens
                 verdict_entry["completion_tokens"] = resp.usage.completion_tokens
-                cost = estimate_cost(j.model, resp.usage.prompt_tokens, resp.usage.completion_tokens)
+                cost = estimate_cost(
+                    j.model, resp.usage.prompt_tokens, resp.usage.completion_tokens
+                )
                 verdict_entry["estimated_cost_usd"] = cost
                 total_cost += cost
 
             js = extract_first_json_object(raw)
             if js:
                 try:
-                    verdict_entry["parsed"] = JudgeVerdict.model_validate(json.loads(js)).model_dump()
+                    verdict_entry["parsed"] = JudgeVerdict.model_validate(
+                        json.loads(js)
+                    ).model_dump()
                 except Exception:
-                    pass
+                    logger.debug("Could not parse judge JSON response", exc_info=True)
         except Exception as e:
-            logger.error("Judge %s:%s failed completely: %s", getattr(j.provider, 'name', '?'), j.model, e)
+            logger.error(
+                "Judge %s:%s failed completely: %s", getattr(j.provider, "name", "?"), j.model, e
+            )
             verdict_entry["raw"] = f"ERROR: {e}"
 
         verdicts.append(verdict_entry)
@@ -129,11 +147,11 @@ def _effective_confidence(confidence: float, weight: float) -> float:
 
 
 def aggregate(
-    verdicts: List[Dict[str, Any]],
+    verdicts: list[dict[str, object]],
     block_threshold: float = 0.75,
     allow_threshold: float = 0.75,
     require_consensus_to_allow: bool = True,
-) -> Dict[str, Any]:
+) -> dict[str, object]:
     parsed = []
     provider_families: set[str] = set()
 
@@ -180,7 +198,9 @@ def aggregate(
         }
 
     effective_allow = allow_eff + diversity_bonus
-    if effective_allow >= allow_threshold and (consensus_all_allow or not require_consensus_to_allow):
+    if effective_allow >= allow_threshold and (
+        consensus_all_allow or not require_consensus_to_allow
+    ):
         reason = f"max weighted allow confidence {effective_allow:.2f} >= {allow_threshold}"
         if require_consensus_to_allow:
             reason += " with consensus"

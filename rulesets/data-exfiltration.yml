@@ -35,7 +35,7 @@ rules:
     file_globs: ["**/*.py", "**/*.js", "**/*.ts"]
     keywords: ["log", "print", "debug"]
     patterns:
-      - '\b(log|logger|print|console\.log)\b.*\b(prompt|user_input|message|completion|response)\b'
+      - '\b(print|console\.log|logger\.(debug|info|warning|error|exception))\s*\(.*\b(prompt|user_input|raw_prompt|raw_response|response_text|completion|model_output|messages?)\b'
     message: "User input or model output may be logged, potentially exposing PII."
     remediation: "Avoid logging raw user input or model output. Use structured logging with PII redaction."
 
