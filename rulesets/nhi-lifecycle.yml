@@ -36,6 +36,7 @@ rules:
     keywords: ["service", "client", "grpc", "http"]
     patterns:
       - '\b(insecure|verify\s*=\s*False|tls\s*[:=]\s*false|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*[''"]0[''"])\b'
-      - '\b(grpc\.insecure_channel|http://(?!localhost|127\.0\.0\.1))\b'
+      - '\bgrpc\.insecure_channel\b'
+      - 'http://(?!(localhost|127\.0\.0\.1|10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.|[A-Za-z0-9-]+(?::\d+)?(?:/|$)))'
     message: "Service communication lacks mTLS or proper TLS verification."
     remediation: "Enable mTLS between services. Use workload identity attestation for service-to-service auth."

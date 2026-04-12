@@ -29,6 +29,20 @@ DEFAULT_EXCLUDE_GLOBS = [
     "**/.mypy_cache/**",
     ".pytest_cache/**",
     "**/.pytest_cache/**",
+    "rulesets/**",
+    "**/rulesets/**",
+    "policies/**",
+    "**/policies/**",
+    "infra/**",
+    "**/infra/**",
+    "tests/**",
+    "**/tests/**",
+    "test_*.py",
+    "**/test_*.py",
+    "*.test.js",
+    "**/*.test.js",
+    "*.test.ts",
+    "**/*.test.ts",
 ]
 
 
